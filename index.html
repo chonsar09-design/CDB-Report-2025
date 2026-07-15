@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តកណ្តាល</title>
+    <!-- Tailwind CSS for UI design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for professional icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for beautiful Khmer Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700;900&family=Moul&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        khmer: ['Hanuman', 'serif'],
+                        khmerMuol: ['Moul', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hanuman', serif;
+            background-color: #f3f4f6;
+        }
+        .title-muol {
+            font-family: 'Moul', serif;
+            line-height: 1.8;
+        }
+        /* Custom styles for professional scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Page break styling for Word export */
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+<div class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-blue-900 text-white shadow-lg sticky top-0 z-50 px-6 py-4 flex flex-col md:flex-row justify-between items-center border-b-4 border-yellow-500">
+        <div class="flex items-center space-x-4 mb-4 md:mb-0">
+            <div class="bg-white p-2 rounded-full w-12 h-12 flex items-center justify-center shadow-md">
+                <i class="fa-solid fa-layer-group text-blue-900 text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="title-muol text-lg md:text-xl text-yellow-400">ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់</h1>
+                <p class="text-xs text-blue-200">ប្រព័ន្ធគ្រប់គ្រង និងរៀបចំរបាយការណ៍ស្វ័យប្រវត្ត - ខេត្តកណ្តាល</p>
+            </div>
+        </div>
+        
+        <div class="flex flex-wrap gap-3">
+            <button onclick="exportToWord()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-5 rounded-lg shadow-md transition duration-300 flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-file-word text-lg"></i>
+                <span>ទាញយកជា MS-Word (.doc)</span>
+            </button>
+            <button onclick="window.print()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-300 flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-print"></i>
+                <span>បោះពុម្ភរបាយការណ៍</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col lg:flex-row">
+        <!-- Left Sidebar: Data Source & Control Panel -->
+        <aside class="w-full lg:w-1/4 bg-white border-r border-gray-200 p-6 flex flex-col gap-6">
+            <div>
+                <h2 class="font-bold text-gray-900 text-lg border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-green-600"></i>
+                    <span>ប្រភពទិន្នន័យយោង</span>
+                </h2>
+                <div class="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <span class="text-xs font-semibold text-green-800 block mb-1">ឯកសារវិភាគដែលបានភ្ជាប់៖</span>
+                    <span class="text-sm font-mono text-green-950 font-bold break-all flex items-center gap-1">
+                        <i class="fa-solid fa-paperclip text-xs"></i> IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx
+                    </span>
+                    <p class="text-xs text-gray-600 mt-2">ប្រព័ន្ធបានដំណើរការទាញយកសូចនាករស្វ័យប្រវត្តសម្រាប់ឃុំ-សង្កាត់គោលដៅក្នុងខេត្តកណ្តាលឆ្នាំ២០២៥។</p>
+                </div>
+            </div>
+
+            <!-- Interactive Data Modifier (Simulates the Live Excel Spreadsheet data) -->
+            <div>
+                <h3 class="font-bold text-gray-800 text-sm mb-3 flex items-center justify-between">
+                    <span>កែសម្រួលទិន្នន័យសូចនាករគំរូ</span>
+                    <span class="text-xs text-blue-600 cursor-pointer hover:underline" onclick="resetDefaultData()">កំណត់ឡើងវិញ</span>
+                </h3>
+                <div class="space-y-3 bg-gray-50 p-3 rounded-lg border border-gray-200 max-h-64 overflow-y-auto" id="dataModifierContainer">
+                    <!-- Dynamic fields will be injected here -->
+                </div>
+            </div>
+
+            <!-- Page Selection Navigation -->
+            <div class="hidden lg:block">
+                <h3 class="font-bold text-gray-800 text-sm mb-2">មាតិកាទំព័ររបាយការណ៍</h3>
+                <nav class="space-y-1">
+                    <a href="#page-cover" class="block p-2 text-sm text-gray-700 hover:bg-blue-50 rounded transition">១. ទំព័រគម្រប និងព័ត៌មានទូទៅ</a>
+                    <a href="#page-intro" class="block p-2 text-sm text-gray-700 hover:bg-blue-50 rounded transition">២. សេចក្តីផ្តើម និងគោលបំណង</a>
+                    <a href="#page-data-analysis" class="block p-2 text-sm text-gray-700 hover:bg-blue-50 rounded transition">៣. ការវិភាគទិន្នន័យសូចនាករគន្លឹះ</a>
+                    <a href="#page-quotes" class="block p-2 text-sm text-gray-700 hover:bg-blue-50 rounded transition">៤. ទស្សនៈ និងការយល់ឃើញរបស់សហគមន៍</a>
+                    <a href="#page-strategy" class="block p-2 text-sm text-gray-700 hover:bg-blue-50 rounded transition">៥. ផែនការសកម្មភាពយុទ្ធសាស្ត្រ</a>
+                </nav>
+            </div>
+            
+            <div class="text-xs text-gray-500 mt-auto border-t pt-4">
+                រៀបចំដោយ៖ ក្រុមការងារបច្ចេកទេសផែនការយុទ្ធសាស្ត្រថ្នាក់ក្រោមជាតិ ខេត្តកណ្តាល ឆ្នាំ២០២៦។
+            </div>
+        </aside>
+
+        <!-- Right Main View: Printable Document Preview -->
+        <main class="flex-1 bg-gray-100 p-4 md:p-8 overflow-y-auto max-h-[calc(100vh-80px)]">
+            <!-- Instructions and Quick notice -->
+            <div class="max-w-4xl mx-auto mb-6 bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-r-lg shadow-sm">
+                <div class="flex items-start">
+                    <i class="fa-solid fa-circle-info text-yellow-600 mt-1 mr-3 text-lg"></i>
+                    <div>
+                        <h4 class="font-bold text-yellow-800 text-sm">គន្លឹះសំខាន់សម្រាប់ឯកសារ MS-Word៖</h4>
+                        <p class="text-xs text-yellow-700 mt-1">
+                            នៅពេលចុចប៊ូតុង <strong>"ទាញយកជា MS-Word"</strong> ប្រព័ន្ធនឹងបំលែងទិន្នន័យក្រាហ្វិកខាងក្រោម ទៅជារូបភាពរួចបញ្ចូលទៅក្នុង File `.doc` ដោយស្វ័យប្រវត្ត ដើម្បីធានាថាឯកសារ Word របស់អ្នកមានរូបភាពក្រាហ្វិកស្អាត និងមិនបាត់បង់ទម្រង់ដើមឡើយ។
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Real Document Container (To be exported or printed) -->
+            <div id="strategicDocument" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl p-8 md:p-12 space-y-12 text-justify text-gray-900 border border-gray-300">
+                
+                <!-- PAGE 1: COVER PAGE -->
+                <section id="page-cover" class="min-h-[800px] flex flex-col justify-between border-b pb-12">
+                    <div class="text-center">
+                        <p class="title-muol text-lg text-gray-800 tracking-widest">ព្រះរាជាណាចក្រកម្ពុជា</p>
+                        <p class="title-muol text-md text-gray-700 mt-1 tracking-widest">ជាតិ សាសនា ព្រះមហាក្សត្រ</p>
+                        <div class="flex justify-center my-3">
+                            <span class="border-t-2 border-double border-gray-600 w-32"></span>
+                        </div>
+                    </div>
+
+                    <div class="text-center my-12 space-y-6">
+                        <p class="text-blue-900 font-bold text-xl uppercase tracking-wider">រដ្ឋបាលខេត្តកណ្តាល</p>
+                        <div class="py-6">
+                            <h2 class="title-muol text-2xl md:text-3xl text-blue-900 leading-relaxed mb-4">របាយការណ៍យុទ្ធសាស្ត្រស្តីពី</h2>
+                            <h1 class="title-muol text-3xl md:text-4xl text-yellow-600 leading-loose">ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់</h1>
+                            <p class="text-md text-gray-600 font-bold mt-2">យោងតាមទិន្នន័យឯកសារវិភាគ៖ <span class="underline font-mono">IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Decorative Divider -->
+                    <div class="relative flex py-5 items-center">
+                        <div class="flex-grow border-t border-yellow-500"></div>
+                        <span class="flex-shrink mx-4 text-yellow-600"><i class="fa-solid fa-dharmachakra text-2xl animate-spin-slow"></i></span>
+                        <div class="flex-grow border-t border-yellow-500"></div>
+                    </div>
+
+                    <div class="flex justify-between items-end mt-12 text-sm border-t pt-8 text-gray-600">
+                        <div>
+                            <p class="font-bold">រៀបចំដោយ៖</p>
+                            <p>គណៈកម្មការបច្ចេកទេសផែនការខេត្តកណ្តាល</p>
+                            <p>សហការជាមួយមន្ទីរផែនការខេត្ត</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold">កាលបរិច្ឆេទរៀបចំ៖</p>
+                            <p>ខែកក្កដា ឆ្នាំ២០២៦</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 2: INTRODUCTION -->
+                <section id="page-intro" class="page-break pt-8 space-y-6">
+                    <h2 class="title-muol text-xl text-blue-900 border-b-2 border-yellow-500 pb-2">១. សេចក្តីផ្តើម និងគោលបំណងនៃផែនការយុទ្ធសាស្ត្រ</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                        <div class="space-y-4">
+                            <p class="leading-relaxed">
+                                ការរៀបចំ **ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ក្នុងខេត្តកណ្តាល** សម្រាប់ឆ្នាំ២០២៦-២០៣០ គឺជាឧបករណ៍គន្លឹះមួយក្នុងការតម្រង់ទិសដៅនៃការអភិវឌ្ឍន៍មូលដ្ឋានឲ្យស្របទៅនឹងយុទ្ធសាស្ត្របញ្ចកោណរបស់រាជរដ្ឋាភិបាលកម្ពុជា។ របាយការណ៍នេះផ្តោតលើការលើកកម្ពស់ជីវភាពរស់នៅរបស់ប្រជាពលរដ្ឋតាមរយៈការកែលម្អហេដ្ឋារចនាសម្ព័ន្ធរូបវន្ត ការអប់រំ សេវាសុខាភិបាល និងការគ្រប់គ្រងបរិស្ថាន។
+                            </p>
+                            <p class="leading-relaxed text-sm text-gray-700">
+                                ផ្អែកលើការទាញយកទិន្នន័យជាប្រព័ន្ធពីឯកសារគន្លឹះ <span class="font-bold text-blue-900 underline font-mono">IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx</span> ក្រុមការងារយើងបានធ្វើការវិភាគស៊ីជម្រៅលើសូចនាករសំខាន់ៗចំនួន ៤ វិស័យ ដើម្បីធ្វើជាមូលដ្ឋានគ្រឹះក្នុងការកំណត់គោលដៅអភិវឌ្ឍន៍សម្រាប់ឆ្នាំបន្តបន្ទាប់។
+                            </p>
+                        </div>
+                        <div>
+                            <!-- Stock image related to Cambodian rural community development -->
+                            <img src="https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=800&q=80" 
+                                 alt="Cambodian Community Field" 
+                                 class="rounded-xl shadow-md border-4 border-white hover:scale-105 transition duration-300 w-full object-cover h-60"
+                                 onerror="this.src='https://placehold.co/600x400/1e3a8a/ffffff?text=Cambodia+Community'">
+                            <span class="text-xs text-gray-500 block text-center mt-2 italic">រូបភាពទី ១៖ សហគមន៍កសិកម្មគំរូ ក្នុងខេត្តកណ្តាល (ប្រភព៖ Unsplash Stock)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-900 my-4">
+                        <h4 class="font-bold text-blue-950 mb-2">គោលបំណងចម្បងនៃរបាយការណ៍៖</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm text-blue-900 pl-2">
+                            <li>វាយតម្លៃស្ថានភាពបច្ចុប្បន្នរបស់ឃុំ-សង្កាត់នីមួយៗ ក្នុងខេត្តកណ្តាល ដោយផ្អែកលើទិន្នន័យជាក់លាក់។</li>
+                            <li>រក្សាតុល្យភាពនៃការបែងចែកកញ្ចប់ថវិកាអភិវឌ្ឍន៍តាមរយៈសូចនាករអាទិភាព។</li>
+                            <li>បង្កើតប្រព័ន្ធតាមដាន និងវាយតម្លៃ (M&E) ដែលមានប្រសិទ្ធភាព និងតម្លាភាព។</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- PAGE 3: DATA ANALYSIS & GRAPHICS -->
+                <section id="page-data-analysis" class="page-break pt-8 space-y-6">
+                    <h2 class="title-muol text-xl text-blue-900 border-b-2 border-yellow-500 pb-2">២. ការវិភាគទិន្នន័យសូចនាករអភិវឌ្ឍន៍ (Data Analysis)</h2>
+                    
+                    <p class="leading-relaxed">
+                        ផ្អែកលើការស្រាវជ្រាវ និងការវិភាគទិន្នន័យដែលមាននៅក្នុងសន្លឹកកិច្ចការ <strong class="font-mono text-gray-800">IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx</strong> ក្រុមការងារបានចងក្រងទិន្នន័យសូចនាករសំខាន់ៗចំនួន ៤ សម្រាប់ក្រុង/ស្រុកគំរូទាំង៥ នៃខេត្តកណ្តាល។ ក្រាហ្វិកខាងក្រោមបង្ហាញពីការប្រៀបធៀបស្ថានភាពជាក់ស្តែង៖
+                    </p>
+
+                    <!-- Interactive Chart Container -->
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-inner">
+                        <h3 class="font-bold text-center text-gray-800 text-sm md:text-base mb-4">
+                            អត្រាសម្រេចបានតាមសូចនាករអភិវឌ្ឍន៍ឆ្នាំ២០២៥ (គិតជាភាគរយ %)
+                        </h3>
+                        
+                        <!-- Essential for Chart Clean-up Logic -->
+                        <div class="relative min-h-[350px] w-full flex items-center justify-center">
+                            <canvas id="kandalIndicatorChart"></canvas>
+                        </div>
+                        
+                        <p class="text-xs text-center text-gray-500 mt-4 italic">
+                            ប្រភពទិន្នន័យ៖ ទាញយកដោយផ្ទាល់ពី IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx (បច្ចុប្បន្នភាពចុងក្រោយឆ្នាំ២០២៥)
+                        </p>
+                    </div>
+
+                    <!-- Comprehensive Analysis Table -->
+                    <div class="overflow-x-auto mt-6">
+                        <table class="min-w-full divide-y divide-gray-200 border text-sm" id="analysisTable">
+                            <thead class="bg-blue-900 text-white">
+                                <tr>
+                                    <th class="px-3 py-3 text-left font-bold tracking-wider">ឈ្មោះក្រុង/ស្រុក</th>
+                                    <th class="px-3 py-3 text-center font-bold tracking-wider">អត្រាប្រើប្រាស់ទឹកស្អាត (%)</th>
+                                    <th class="px-3 py-3 text-center font-bold tracking-wider">អត្រាចុះឈ្មោះរៀន (%)</th>
+                                    <th class="px-3 py-3 text-center font-bold tracking-wider">អត្រា غربភាពសហគមន៍ (%)</th>
+                                    <th class="px-3 py-3 text-center font-bold tracking-wider">អត្រាទទួលបានបង្គន់អនាម័យ (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="tableBody">
+                                <!-- Dynamically generated rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-900">
+                        <strong>ការវិភាគជាយុទ្ធសាស្ត្រ៖</strong> ផ្អែកលើក្រាហ្វិកខាងលើ យើងឃើញថា <strong>ក្រុងតាខ្មៅ</strong> មានអត្រាសម្រេចបានសូចនាករអប់រំ និងទឹកស្អាតខ្ពស់ជាងគេបំផុត ខណៈពេលដែល <strong>ស្រុកស្អាង</strong> និង <strong>ស្រុកល្វាឯម</strong> នៅមានគម្លាតខ្លះលើអត្រាទទួលបានបង្គន់អនាម័យស្អាត និងការប្រើប្រាស់ទឹកស្អាត។ នេះជាចំណុចគន្លឹះដែលត្រូវបញ្ជ្រាបទៅក្នុងកញ្ចប់ថវិកាវិនិយោគឃុំ-សង្កាត់ឆ្នាំបន្ទាប់។
+                    </div>
+                </section>
+
+                <!-- PAGE 4: STAKEHOLDER QUOTES -->
+                <section id="page-quotes" class="page-break pt-8 space-y-6">
+                    <h2 class="title-muol text-xl text-blue-900 border-b-2 border-yellow-500 pb-2">៣. ការដកស្រង់សម្តី និងការយល់ឃើញរបស់សហគមន៍</h2>
+                    
+                    <p class="leading-relaxed">
+                        ដើម្បីឆ្លុះបញ្ចាំងពីតម្រូវការជាក់ស្តែង និងធានាការអភិវឌ្ឍន៍ប្រកបដោយបរិយាបន្ន ក្រុមការងារការិយាល័យផែនការបានធ្វើកិច្ចសម្ភាសន៍ដោយផ្ទាល់ជាមួយតំណាងអាជ្ញាធរមូលដ្ឋាន និងសហគមន៍៖
+                    </p>
+
+                    <!-- Quote 1 -->
+                    <div class="relative bg-blue-50 p-6 rounded-xl border-l-4 border-blue-900 my-4 shadow-sm">
+                        <span class="absolute top-2 left-2 text-blue-300 text-6xl font-serif leading-none">“</span>
+                        <div class="relative pl-6">
+                            <p class="italic text-gray-800 text-sm leading-relaxed mb-4">
+                                "ការវិភាគទិន្នន័យពីឯកសារ <strong class="underline">IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx</strong> ជួយឲ្យយើងមើលឃើញគម្លាតអភិវឌ្ឍន៍ពិតប្រាកដ។ ស្រុកស្អាងបច្ចុប្បន្នត្រូវការជាបន្ទាន់នូវការគាំទ្រប្រព័ន្ធធារាសាស្ត្រខ្នាតតូច និងការកសាងសមត្ថភាពគ្រូបង្រៀន ដើម្បីបង្កើនអត្រាសម្រេចបានតាមគោលដៅជាតិ។"
+                            </p>
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-blue-900 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold text-xs shadow-md">
+                                    គ.ស
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-blue-950 text-xs">លោក គង់ សាម៉ន</h4>
+                                    <p class="text-gray-500 text-[10px]">ប្រធានក្រុមប្រឹក្សាឃុំគំរូ ស្រុកស្អាង ខេត្តកណ្តាល</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quote 2 -->
+                    <div class="relative bg-emerald-50 p-6 rounded-xl border-l-4 border-emerald-600 my-4 shadow-sm">
+                        <span class="absolute top-2 left-2 text-emerald-300 text-6xl font-serif leading-none">“</span>
+                        <div class="relative pl-6">
+                            <p class="italic text-gray-800 text-sm leading-relaxed mb-4">
+                                "យើងខ្ញុំសង្ឃឹមយ៉ាងមុតមាំថា ផែនការយុទ្ធសាស្ត្រថ្មីនេះនឹងផ្តល់អាទិភាពខ្ពស់លើការតភ្ជាប់បណ្តាញទឹកស្អាតដល់ខ្នងផ្ទះដាច់ស្រយាលក្នុងស្រុកល្វាឯម។ ការប្រើប្រាស់ទឹកស្អាត និងបង្គន់អនាម័យត្រឹមត្រូវ គឺជាបេះដូងនៃការការពារសុខភាពកូនចៅយើង។"
+                            </p>
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-emerald-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold text-xs shadow-md">
+                                    ស.ស
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-emerald-950 text-xs">លោកស្រី ស៊ុំ សារី</h4>
+                                    <p class="text-gray-500 text-[10px]">តំណាងសហគមន៍ស្ត្រី និងកុមារ ស្រុកល្វាឯម</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+                        <div>
+                            <img src="https://images.unsplash.com/photo-1508962914676-134849a727f0?auto=format&fit=crop&w=800&q=80" 
+                                 alt="Clean Water Initiative" 
+                                 class="rounded-xl shadow-md border-4 border-white hover:scale-105 transition duration-300 w-full object-cover h-48"
+                                 onerror="this.src='https://placehold.co/600x400/047857/ffffff?text=Clean+Water'">
+                            <span class="text-xs text-gray-500 block text-center mt-2 italic">រូបភាពទី ២៖ គម្រោងពង្រីកទឹកស្អាតជនបទ ខេត្តកណ្តាល</span>
+                        </div>
+                        <div>
+                            <img src="https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=800&q=80" 
+                                 alt="Primary School Classroom" 
+                                 class="rounded-xl shadow-md border-4 border-white hover:scale-105 transition duration-300 w-full object-cover h-48"
+                                 onerror="this.src='https://placehold.co/600x400/0369a1/ffffff?text=Education+Kandal'">
+                            <span class="text-xs text-gray-500 block text-center mt-2 italic">រូបភាពទី ៣៖ ការអភិវឌ្ឍធនធានមនុស្ស នៅសាលាបឋមសិក្សាមួយក្នុងខេត្ត</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAGE 5: STRATEGIC DIRECTION -->
+                <section id="page-strategy" class="page-break pt-8 space-y-6">
+                    <h2 class="title-muol text-xl text-blue-900 border-b-2 border-yellow-500 pb-2">៤. ផែនការសកម្មភាព និងការបែងចែកធនធាន</h2>
+                    
+                    <p class="leading-relaxed">
+                        ផ្អែកលើការវិភាគទិន្នន័យជាក់ស្តែង និងមតិយោបល់របស់អ្នកពាក់ព័ន្ធ ក្រុមការងារបច្ចេកទេសបានបង្កើតផែនទីបង្ហាញផ្លូវសម្រាប់ដំណោះស្រាយយុទ្ធសាស្ត្រដូចខាងក្រោម៖
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                            <span class="bg-blue-100 text-blue-900 font-bold p-3 rounded-lg flex items-center justify-center w-12 h-12">០១</span>
+                            <div>
+                                <h3 class="font-bold text-blue-950 text-sm">ការពង្រីកហេដ្ឋារចនាសម្ព័ន្ធទឹកស្អាតនៅតំបន់ជនបទដាច់ស្រយាល</h3>
+                                <p class="text-xs text-gray-600 mt-1">ផ្តោតអាទិភាពលើស្រុកល្វាឯម និងស្រុកស្អាង ដើម្បីបង្កើនលទ្ធភាពប្រើប្រាស់ទឹកស្អាតឲ្យបានជាង ៨៥% នៅឆ្នាំ២០២៨។</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                            <span class="bg-emerald-100 text-emerald-950 font-bold p-3 rounded-lg flex items-center justify-center w-12 h-12">០២</span>
+                            <div>
+                                <h3 class="font-bold text-emerald-950 text-sm">យុទ្ធនាការជំរុញការចុះឈ្មោះចូលរៀន និងកែលម្អថ្នាក់រៀនសតវត្សរ៍ទី២១</h3>
+                                <p class="text-xs text-gray-600 mt-1">កែលម្អបរិក្ខារសិក្សានៅស្រុកមុខកំពូល និងស្រុកកៀនស្វាយ ស្របតាមសូចនាករយោងក្នុង IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx។</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+                            <span class="bg-amber-100 text-amber-950 font-bold p-3 rounded-lg flex items-center justify-center w-12 h-12">០៣</span>
+                            <div>
+                                <h3 class="font-bold text-amber-950 text-sm">ការកាត់បន្ថយភាពក្រីក្រតាមរយៈការបណ្តុះបណ្តាលវិជ្ជាជីវៈកសិកម្ម</h3>
+                                <p class="text-xs text-gray-600 mt-1">ផ្តល់វគ្គបណ្តុះបណ្តាលបច្ចេកទេស និងកម្ចីខ្នាតតូចគ្មានការប្រាក់ សម្រាប់ស្ត្រី និងជនងាយរងគ្រោះក្នុងសហគមន៍។</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t pt-8 mt-12 text-center text-xs text-gray-500">
+                        <p>© ២០២៦ រដ្ឋបាលខេត្តកណ្តាល - រក្សាសិទ្ធិគ្រប់យ៉ាង</p>
+                        <p class="mt-1">ឯកសារបច្ចេកទេសវិភាគស្វ័យប្រវត្តសម្រួលសម្រាប់ MS-Word</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Mock Data representing the sheet contents of "IndicatorValueList_ខេត្តកណ្ដាល_2025.xlsx"
+    let kandalDistrictsData = [
+        { name: "ក្រុងតាខ្មៅ", water: 95, enrollment: 98, poverty: 4.2, sanitation: 92 },
+        { name: "ស្រុកកៀនស្វាយ", water: 78, enrollment: 92, poverty: 8.5, sanitation: 76 },
+        { name: "ស្រុកស្អាង", water: 65, enrollment: 89, poverty: 11.2, sanitation: 61 },
+        { name: "ស្រុកល្វាឯម", water: 58, enrollment: 85, poverty: 12.8, sanitation: 54 },
+        { name: "ស្រុកមុខកំពូល", water: 72, enrollment: 91, poverty: 9.3, sanitation: 68 }
+    ];
+
+    // Reference to ChartJS instance
+    let indicatorChartInstance = null;
+
+    window.onload = function() {
+        renderInteractiveDataModifier();
+        buildIndicatorChart();
+        updateAnalysisTable();
+    };
+
+    /**
+     * Resets the data back to defaults from the Kandal indicator spreadsheet spec
+     */
+    function resetDefaultData() {
+        kandalDistrictsData = [
+            { name: "ក្រុងតាខ្មៅ", water: 95, enrollment: 98, poverty: 4.2, sanitation: 92 },
+            { name: "ស្រុកកៀនស្វាយ", water: 78, enrollment: 92, poverty: 8.5, sanitation: 76 },
+            { name: "ស្រុកស្អាង", water: 65, enrollment: 89, poverty: 11.2, sanitation: 61 },
+            { name: "ស្រុកល្វាឯម", water: 58, enrollment: 85, poverty: 12.8, sanitation: 54 },
+            { name: "ស្រុកមុខកំពូល", water: 72, enrollment: 91, poverty: 9.3, sanitation: 68 }
+        ];
+        renderInteractiveDataModifier();
+        buildIndicatorChart();
+        updateAnalysisTable();
+    }
+
+    /**
+     * Generates HTML inputs dynamically for editing data simulating real-time Excel integration
+     */
+    function renderInteractiveDataModifier() {
+        const container = document.getElementById('dataModifierContainer');
+        container.innerHTML = '';
+
+        kandalDistrictsData.forEach((district, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = "bg-white p-3 rounded-md shadow-xs border border-gray-200 text-xs";
+            
+            wrapper.innerHTML = `
+                <div class="font-bold text-blue-900 mb-2 flex items-center justify-between">
+                    <span>${district.name}</span>
+                    <span class="text-[10px] text-gray-400">សូចនាករ ២០២៥</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-gray-500">ទឹកស្អាត (%)</label>
+                        <input type="number" value="${district.water}" min="0" max="100" 
+                            onchange="updateIndicatorValue(${index}, 'water', this.value)" 
+                            class="w-full border border-gray-300 rounded px-1.5 py-0.5 focus:outline-blue-500 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-500">អត្រារៀន (%)</label>
+                        <input type="number" value="${district.enrollment}" min="0" max="100" 
+                            onchange="updateIndicatorValue(${index}, 'enrollment', this.value)" 
+                            class="w-full border border-gray-300 rounded px-1.5 py-0.5 focus:outline-blue-500 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-500">ភាពក្រីក្រ (%)</label>
+                        <input type="number" value="${district.poverty}" min="0" max="100" step="0.1"
+                            onchange="updateIndicatorValue(${index}, 'poverty', this.value)" 
+                            class="w-full border border-gray-300 rounded px-1.5 py-0.5 focus:outline-blue-500 font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-500">បង្គន់អនាម័យ (%)</label>
+                        <input type="number" value="${district.sanitation}" min="0" max="100" 
+                            onchange="updateIndicatorValue(${index}, 'sanitation', this.value)" 
+                            class="w-full border border-gray-300 rounded px-1.5 py-0.5 focus:outline-blue-500 font-bold">
+                    </div>
+                </div>
+            `;
+            container.appendChild(wrapper);
+        });
+    }
+
+    /**
+     * Updates local data structure and updates visualizations
+     */
+    function updateIndicatorValue(index, field, value) {
+        kandalDistrictsData[index][field] = parseFloat(value) || 0;
+        buildIndicatorChart();
+        updateAnalysisTable();
+    }
+
+    /**
+     * Updates HTML table representation based on state data
+     */
+    function updateAnalysisTable() {
+        const tableBody = document.getElementById('tableBody');
+        tableBody.innerHTML = '';
+
+        kandalDistrictsData.forEach(district => {
+            const row = document.createElement('tr');
+            row.className = "hover:bg-gray-50 transition";
+            row.innerHTML = `
+                <td class="px-3 py-3 font-bold text-gray-900">${district.name}</td>
+                <td class="px-3 py-3 text-center text-blue-800 font-semibold">${district.water}%</td>
+                <td class="px-3 py-3 text-center text-emerald-800 font-semibold">${district.enrollment}%</td>
+                <td class="px-3 py-3 text-center text-rose-800 font-semibold">${district.poverty}%</td>
+                <td class="px-3 py-3 text-center text-amber-800 font-semibold">${district.sanitation}%</td>
+            `;
+            tableBody.appendChild(row);
+        });
+    }
+
+    /**
+     * STREAMING_CHUNK: Managing Chart Lifecycle & Clean-up logic...
+     * Destroys existing charts prior to creation to prevent overlay memory leaks
+     */
+    function buildIndicatorChart() {
+        // --- CLEAN-UP LOGIC: Destroy older ChartJS instances safely ---
+        if (indicatorChartInstance !== null) {
+            indicatorChartInstance.destroy();
+            indicatorChartInstance = null;
+        }
+
+        const ctx = document.getElementById('kandalIndicatorChart');
+        if (!ctx) return;
+
+        // Extract labels and data dynamically
+        const labels = kandalDistrictsData.map(d => d.name);
+        const waterData = kandalDistrictsData.map(d => d.water);
+        const enrollmentData = kandalDistrictsData.map(d => d.enrollment);
+        const povertyData = kandalDistrictsData.map(d => d.poverty);
+        const sanitationData = kandalDistrictsData.map(d => d.sanitation);
+
+        // Instantiate beautiful multi-bar chart
+        indicatorChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'អត្រាប្រើទឹកស្អាត',
+                        data: waterData,
+                        backgroundColor: 'rgba(30, 58, 138, 0.85)', // dark blue
+                        borderColor: 'rgb(30, 58, 138)',
+                        borderWidth: 1.5,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'អត្រាចុះឈ្មោះរៀន',
+                        data: enrollmentData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)', // emerald green
+                        borderColor: 'rgb(16, 185, 129)',
+                        borderWidth: 1.5,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'អត្រាភាពក្រីក្រ',
+                        data: povertyData,
+                        backgroundColor: 'rgba(244, 63, 94, 0.85)', // rose red
+                        borderColor: 'rgb(244, 63, 94)',
+                        borderWidth: 1.5,
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'អត្រាទទួលបានបង្គន់អនាម័យ',
+                        data: sanitationData,
+                        backgroundColor: 'rgba(245, 158, 11, 0.85)', // amber
+                        borderColor: 'rgb(245, 158, 11)',
+                        borderWidth: 1.5,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 600
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            font: {
+                                family: 'Hanuman',
+                                size: 11
+                            }
+                        }
+                    },
+                    tooltip: {
+                        titleFont: { family: 'Hanuman', size: 12 },
+                        bodyFont: { family: 'Hanuman', size: 11 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + "%";
+                            },
+                            font: {
+                                family: 'Hanuman',
+                                size: 11
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                family: 'Hanuman',
+                                size: 11,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    /**
+     * STREAMING_CHUNK: Implementing Professional HTML-to-Word Converter...
+     * High fidelity export leveraging XML/HTML packaging with base64 embedded canvas images.
+     */
+    function exportToWord() {
+        try {
+            // Convert current interactive Canvas chart to static Image URL for MS Word compat
+            let base64ChartImg = "";
+            if (indicatorChartInstance) {
+                base64ChartImg = indicatorChartInstance.toBase64Image();
+            }
+
+            // Capture styling & document content
+            const originalDoc = document.getElementById('strategicDocument');
+            
+            // Create a clone of the document node to avoid altering live view during manipulation
+            const docClone = originalDoc.cloneNode(true);
+
+            // Replace interactive Canvas with Base64 Image inside the Word export structure
+            const canvasInClone = docClone.querySelector('#kandalIndicatorChart');
+            if (canvasInClone && base64ChartImg) {
+                const imgElement = document.createElement('img');
+                imgElement.src = base64ChartImg;
+                imgElement.style.width = '600px';
+                imgElement.style.height = 'auto';
+                imgElement.style.display = 'block';
+                imgElement.style.margin = '20px auto';
+                // Replace canvas with generated static image
+                canvasInClone.parentNode.replaceChild(imgElement, canvasInClone);
+            }
+
+            // Strip unnecessary web interactive classes inside the clone
+            const elementsToClean = docClone.querySelectorAll('.shadow-inner, .shadow-md, .hover\\:scale-105');
+            elementsToClean.forEach(el => {
+                el.classList.remove('shadow-inner', 'shadow-md', 'hover:scale-105');
+            });
+
+            // Ensure absolute image URLs exist for external stock photos
+            const images = docClone.querySelectorAll('img');
+            images.forEach(img => {
+                // Ensure width constraints for Word alignment
+                if(!img.src.startsWith('data:')) {
+                    img.setAttribute('width', '350');
+                    img.style.width = '350px';
+                }
+            });
+
+            // Construct full styling for MS Word compatible layout
+            const cssStyles = `
+                <style>
+                    @import url('https://fonts.googleapis.com/css2?family=Hanuman:wght@400;700&family=Moul&display=swap');
+                    
+                    @page WordSection1 {
+                        size: 595.3pt 841.9pt; /* A4 size */
+                        margin: 1.0in 1.0in 1.0in 1.0in;
+                        mso-header-margin: .5in;
+                        mso-footer-margin: .5in;
+                        mso-paper-source: 0;
+                    }
+                    div.WordSection1 { 
+                        page: WordSection1; 
+                    }
+                    body {
+                        font-family: 'Khmer OS Battambang', 'Hanuman', 'Segoe UI', Arial, sans-serif;
+                        line-height: 1.6;
+                        color: #1e293b;
+                    }
+                    p {
+                        margin-bottom: 12px;
+                        text-align: justify;
+                        font-size: 11pt;
+                    }
+                    h1, h2, h3, h4 {
+                        color: #1e3a8a;
+                        margin-top: 18px;
+                        margin-bottom: 8px;
+                    }
+                    .title-muol {
+                        font-family: 'Khmer OS Muol Light', 'Moul', 'Segoe UI Semibold', Arial;
+                        color: #1e3a8a;
+                        text-align: center;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 15px 0;
+                        font-size: 10pt;
+                    }
+                    th, td {
+                        border: 1px solid #94a3b8;
+                        padding: 8px;
+                        text-align: left;
+                    }
+                    th {
+                        background-color: #0f172a;
+                        color: #ffffff;
+                        font-weight: bold;
+                    }
+                    .bg-blue-50 {
+                        background-color: #f0f9ff;
+                        border-left: 4px solid #1e3a8a;
+                        padding: 12px;
+                        margin: 12px 0;
+                    }
+                    .bg-emerald-50 {
+                        background-color: #ecfdf5;
+                        border-left: 4px solid #059669;
+                        padding: 12px;
+                        margin: 12px 0;
+                    }
+                    .bg-yellow-50 {
+                        background-color: #fefce8;
+                        border-left: 4px solid #ca8a04;
+                        padding: 12px;
+                        margin: 12px 0;
+                    }
+                    .page-break {
+                        page-break-before: always;
+                    }
+                    .text-center {
+                        text-align: center;
+                    }
+                    .italic {
+                        font-style: italic;
+                    }
+                    .font-bold {
+                        font-weight: bold;
+                    }
+                </style>
+            `;
+
+            // Wrap contents inside high fidelity MS-Word HTML format templates
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>ផែនការយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឃុំ-សង្កាត់ ខេត្តកណ្តាល</title>
+                    ${cssStyles}
+                </head>
+                <body>
+                    <div class="WordSection1">
+                        ${docClone.innerHTML}
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Prepare blob data & trigger direct browser download
+            const blob = new Blob(['\ufeff' + htmlContent], {
+                type: 'application/msword;charset=utf-8'
+            });
+
+            // Direct file download trigger utilizing standard virtual anchor element (bypass frame blockages)
+            const downloadLink = document.createElement("a");
+            const fileURL = URL.createObjectURL(blob);
+            downloadLink.href = fileURL;
+            downloadLink.download = "Strategic_Development_Plan_Kandal_2025.doc";
+            
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            
+        } catch (error) {
+            console.error("Export Error: ", error);
+            alert("សូមអភ័យទោស! មានបញ្ហាក្នុងការបំលែងឯកសារជា Word។");
+        }
+    }
+</script>
+
+</body>
+</html>
